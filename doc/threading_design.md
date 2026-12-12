@@ -220,3 +220,18 @@ For repeatable measurements use `benchmarks/benchmark_use_cases.cpp`
 throughput/recursive-task experiments. Compare identical computations,
 check result fingerprints and queue drain, vary grain and worker counts,
 and report variability as well as median ratios.
+
+### 2026-12-12 - Explicit worker startup synchronization
+
+The CDCL portfolio sanitizer run reported a race between future shared-state
+reclamation and a worker waiting in the Thread constructor's startup protocol.
+The report alone does not distinguish a library instrumentation false positive
+from a lifetime defect. Remove that protocol: obtain the id from the newly
+created std::thread and use a mutex-protected readiness predicate with a
+condition variable to release the worker only after logging registration,
+explicit activation, or inactive destruction. Retain the atomic activation
+guard and join before destroying worker-owned state. A failed constructor
+releases and joins the inactive worker before propagating the exception.
+Regression coverage repeats immediate, delayed and discarded starts; existing
+concurrent activation and exception tests remain. No sanitizer suppression is
+introduced.

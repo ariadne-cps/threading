@@ -30,6 +30,7 @@
 #define THREADING_THREAD_HPP
 
 #include <atomic>
+#include <condition_variable>
 #include <functional>
 #include <future>
 #include <mutex>
@@ -80,11 +81,13 @@ class Thread {
     String _name;
     thread::id _id;
     std::thread _thread;
-    promise<void> _got_id_promise;
-    future<void> _got_id_future;
+    //! Release the worker after registration or inactive destruction.
+    void _release_task();
+
     std::atomic<bool> _active;
-    promise<void> _ready_for_task_promise;
-    future<void> _ready_for_task_future;
+    std::mutex _startup_mutex;
+    std::condition_variable _startup_changed;
+    bool _ready_for_task = false;
     exception_ptr _exception;
     mutable std::mutex _exception_mutex;
 };

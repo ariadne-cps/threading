@@ -32,12 +32,12 @@ using Ariadne::Logger;
 using Ariadne::to_string;
 
 Thread::Thread(VoidFunction task, String name, bool active)
-    : _name(std::move(name)), _got_id_future(_got_id_promise.get_future()), _active(active), _ready_for_task_future(_ready_for_task_promise.get_future()),
-      _exception(nullptr) {
-    _thread = std::thread([=, this]() {
-        _id = std::this_thread::get_id();
-        _got_id_promise.set_value();
-        _ready_for_task_future.get();
+    : _name(std::move(name)), _active(active), _exception(nullptr) {
+    _thread = std::thread([this, task = std::move(task)]() {
+        {
+            std::unique_lock<std::mutex> lock(_startup_mutex);
+            _startup_changed.wait(lock, [this] { return _ready_for_task; });
+        }
         if (_active) {
             try {
                 task();
@@ -47,13 +47,31 @@ Thread::Thread(VoidFunction task, String name, bool active)
             }
         }
     });
-    _got_id_future.get();
-    if (_name.empty())
-        _name = to_string(_id);
-    if (active) {
-        Logger::instance().register_thread(_id, _name);
-        _ready_for_task_promise.set_value();
+    // std::thread already publishes its id to the creating thread.
+    // No worker-owned id or future shared-state handshake is necessary.
+    _id = _thread.get_id();
+    try {
+        if (_name.empty())
+            _name = to_string(_id);
+        if (active) {
+            Logger::instance().register_thread(_id, _name);
+            this->_release_task();
+        }
+    } catch (...) {
+        // A failed constructor must not leave a joinable or blocked worker.
+        _active.store(false);
+        this->_release_task();
+        _thread.join();
+        throw;
     }
+}
+
+void Thread::_release_task() {
+    {
+        std::lock_guard<std::mutex> lock(_startup_mutex);
+        _ready_for_task = true;
+    }
+    _startup_changed.notify_one();
 }
 
 Thread::Thread(VoidFunction task, String name) : Thread(task, name, true) {}
@@ -70,7 +88,7 @@ void Thread::activate() {
     bool expected = false;
     if (_active.compare_exchange_strong(expected, true)) {
         Logger::instance().register_thread(_id, _name);
-        _ready_for_task_promise.set_value();
+        this->_release_task();
     }
 }
 
@@ -82,7 +100,7 @@ exception_ptr Thread::exception() const {
 Thread::~Thread() {
     auto active = _active.load();
     if (not active)
-        _ready_for_task_promise.set_value();
+        this->_release_task();
     _thread.join();
     if (active)
         Logger::instance().unregister_thread(_id);

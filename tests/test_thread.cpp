@@ -73,6 +73,30 @@ class TestThread : public Ariadne::Testing::ContextFixture {
         ARIADNE_TESTING_PROVE(completed.load());
     }
 
+    void test_startup_handshake() {
+        // Exercise immediate startup and both delayed release paths repeatedly,
+        // without relying on sleeps or on the worker finishing before construction.
+        for (size_t i = 0u; i < 128u; ++i) {
+            std::atomic<size_t> executions{0u};
+            {
+                Thread thread([&executions] { ++executions; }, "immediate");
+                ARIADNE_TESTING_PROVE(thread.id() != std::thread::id());
+            }
+            ARIADNE_TESTING_EXPECT_EQUAL(executions.load(), 1u);
+            {
+                Thread thread([&executions] { ++executions; }, "deferred", false);
+                ARIADNE_TESTING_EXPECT_EQUAL(executions.load(), 1u);
+                thread.activate();
+                thread.activate();
+            }
+            ARIADNE_TESTING_EXPECT_EQUAL(executions.load(), 2u);
+            {
+                Thread thread([&executions] { ++executions; }, "discarded", false);
+            }
+            ARIADNE_TESTING_EXPECT_EQUAL(executions.load(), 2u);
+        }
+    }
+
     void test_task() {
         std::atomic<int> a = 0;
         Thread thread([&a] { a++; });
@@ -135,6 +159,7 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_ADD_TEST(TestThread, test_create);
     ARIADNE_TESTING_ADD_TEST(TestThread, test_destroy_before_completion);
     ARIADNE_TESTING_ADD_TEST(TestThread, test_task);
+    ARIADNE_TESTING_ADD_TEST(TestThread, test_startup_handshake);
     ARIADNE_TESTING_ADD_TEST(TestThread, test_exception);
     ARIADNE_TESTING_ADD_TEST(TestThread, test_destroy_inactive);
     ARIADNE_TESTING_ADD_TEST(TestThread, test_concurrent_activate);
