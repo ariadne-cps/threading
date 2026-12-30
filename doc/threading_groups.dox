@@ -1,0 +1,6 @@
+/** \defgroup ThreadingSubModule Threading
+ *  \brief Thread management, task scheduling and concurrent execution.
+ *  \details Provides managed threads, work-stealing pools, structured
+ *  fork/join, parallel algorithms, dependency-directed task graphs,
+ *  cancellation, bounded communication and workload observation.
+ */

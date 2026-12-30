@@ -53,6 +53,7 @@ namespace Ariadne {
 //! handle (or another owner of its shared future) is alive.
 //! The scheduler must outlive every handle and task group referring to it.
 template<class Scheduler, class Result>
+//! \ingroup ThreadingSubModule
 class TaskHandle {
   public:
     /** @brief Construct a handle using a future and optional targeted executor. */
@@ -124,6 +125,7 @@ class TaskHandle {
 //! first task exception, in fork order. The destructor also joins all tasks
 //! but cannot throw. The scheduler must outlive the group.
 template<class Scheduler>
+//! \ingroup ThreadingSubModule
 class TaskGroup {
   public:
     /** @brief Construct a task group referencing a scheduler that must outlive it. */

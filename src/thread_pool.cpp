@@ -22,6 +22,15 @@
  *  along with Ariadne Threading. If not, see <https://www.gnu.org/licenses/>.
  */
 
+/** @file thread_pool.cpp
+ *  @brief Implementation of the ThreadPool work scheduler.
+ *  @details Workers use local LIFO queues, FIFO steals from other workers,
+ *  a global FIFO injection queue and deterministic cyclic victim probing.
+ *  Queue access is mutex-protected. Work stealing is a related scheduling
+ *  model studied by Blumofe and Leiserson \cite BlumofeLeiserson1999, but
+ *  their randomized scheduler and expected bounds are not claimed here.
+ */
+
 #include "threading/thread_pool.hpp"
 
 #include <iterator>

@@ -33,12 +33,14 @@
 
 namespace Ariadne {
 
-/** @brief Static dependency-directed execution graph for CPU tasks.
+/** @ingroup ThreadingSubModule
+ *  @brief Static dependency-directed execution graph for CPU tasks.
  *  @details Dependencies enforce ordering, not data movement. Nodes become
  *  runnable as their prerequisites complete; independent nodes do not wait
- *  for a global topological-level barrier. Build and run on one owning thread:
- *  concurrent mutation, destruction, or invocation of run() is unsupported.
- *  The graph can be reused after run() returns.
+ *  for a global topological-level barrier. Cycle validation uses Kahn's
+ *  topological sorting algorithm \cite Kahn1962 before any action is invoked.
+ *  Build and run on one owning thread: concurrent mutation, destruction, or
+ *  invocation of run() is unsupported. The graph can be reused after run().
  */
 class TaskGraph {
   public:

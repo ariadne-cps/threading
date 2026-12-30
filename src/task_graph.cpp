@@ -4,6 +4,13 @@
  *  Copyright  2026  Luca Geretti
  *
  ****************************************************************************/
+/** @file task_graph.cpp
+ *  @brief Dependency validation and ready-node execution for TaskGraph.
+ *  @details The pre-execution cycle check uses Kahn's topological sorting
+ *  algorithm \cite Kahn1962. The subsequent mutex-coordinated ready queue
+ *  and bounded lane dispatch are local implementation choices.
+ */
+
 #include "threading/task_graph.hpp"
 
 #include <algorithm>

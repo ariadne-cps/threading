@@ -42,6 +42,7 @@
 
 namespace Ariadne {
 
+//! \ingroup ThreadingSubModule
 //! A stopped parallel operation never returns a partial result as complete.
 //! An application callback exception takes precedence over cancellation.
 class ParallelOperationCancelled : public std::runtime_error {
@@ -58,6 +59,7 @@ class ParallelOperationCancelled : public std::runtime_error {
 //! nonblocking permits for additional queued lanes; the caller never needs
 //! a permit and always executes when no permit is available. It does not
 //! constrain external threads, physical cores, or other scheduler clients.
+//! \ingroup ThreadingSubModule
 struct ParallelOptions {
     std::size_t grain_size = 256u;
     std::size_t max_tasks = 0u;

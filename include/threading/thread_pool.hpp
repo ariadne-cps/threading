@@ -59,9 +59,14 @@ const String THREAD_POOL_DEFAULT_NAME = "thr";
 /** @brief Signal that a stopped thread pool cannot accept work. */
 class StoppedThreadPoolException : public std::exception {};
 
+//! \ingroup ThreadingSubModule
 //! \brief Shared task scheduler for independent and nested task groups.
 //! \details Local LIFO queues, FIFO stealing and a global FIFO injection queue.
 //! Workers periodically service global work even when local tasks are ready.
+//! This is a project-specific work-stealing policy: victim probing is
+//! deterministic and queue operations use mutexes. Blumofe and Leiserson
+//! \cite BlumofeLeiserson1999 describe a randomized work-stealing scheduler;
+//! their algorithm and theoretical bounds do not apply to this implementation.
 class ThreadPool {
   private:
     struct QueuedTask;
