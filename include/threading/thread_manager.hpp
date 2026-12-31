@@ -1,5 +1,5 @@
 /***************************************************************************
- *            task_manager.hpp
+ *            thread_manager.hpp
  *
  *  Copyright  2022 Luca Geretti
  *
@@ -22,7 +22,7 @@
  *  along with Ariadne Threading. If not, see <https://www.gnu.org/licenses/>.
  */
 
-/*! \file task_manager.hpp
+/*! \file thread_manager.hpp
  *  \brief Singleton class for managing tasks across the library
  */
 
